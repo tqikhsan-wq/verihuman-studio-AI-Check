@@ -1,0 +1,23 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Large raw datasets (exceeds GitHub 100 MB file limit)
+*.parquet
+
+# Large local LLM weights (download via scripts/download_local_llm.py)
+models/*.gguf
+models/*.part
+models/.cache/
+models/.hf_cache/
+models/modernbert-ai-detector/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

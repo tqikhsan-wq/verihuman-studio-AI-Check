@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriHuman Studio — Deteksi Skor AI &amp; Humanizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563eb'/%3E%3Ccircle cx='16' cy='16' r='8.5' stroke='white' stroke-width='2.2' fill='none' stroke-dasharray='38 16'/%3E%3Cpath d='M12.3 16.2l2.4 2.4 5-5.2' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <!-- Soft Ambient Canvas Glow -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-blue"></div>
+    <div class="glow glow-teal"></div>
+    <div class="glow glow-rose"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="2.2" stroke-dasharray="40 16"/>
+            <path d="M8.5 12.2L10.9 14.6L15.8 9.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">VeriHuman <span class="brand-badge">Studio</span></div>
+          <div class="brand-sub">AI Detector &amp; Offline Humanizer</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-pill" id="detectorStatusPill" title="Model Ensemble dari 1,39 Juta Baris Dataset Parquet">
+          <span class="dot dot-ok" id="detectorDot"></span>
+          <span id="detectorStatusText">Memuat Model...</span>
+        </div>
+        <div class="status-pill status-pill-muted" id="llmStatusPill" title="100% Lokal / Offline tanpa API Key">
+          <span class="dot dot-ok" id="llmDot"></span>
+          <span id="llmStatusText">100% Lokal Offline</span>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" title="Ganti Tema Terang / Gelap" aria-label="Ganti Tema">
+          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" class="hidden">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg id="iconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Minimal Hero Strip -->
+  <section class="hero-strip">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>Deteksi keaslian tulisan dengan <span class="hero-accent">presisi &amp; tenang</span></h1>
+        <p>Cek persentase indikasi AI vs tulisan manusia per kalimat, lengkap dengan forensik peluang kata dan penulisan ulang natural secara offline.</p>
+      </div>
+      <div class="hero-badges">
+        <span class="hero-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="2"/></svg>
+          PDF · DOCX · TXT
+        </span>
+        <span class="hero-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" stroke="currentColor" stroke-width="1.8"/></svg>
+          Indonesia &amp; English
+        </span>
+        <span class="hero-chip hero-chip-shield">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Privasi 100% Lokal
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Editor + Highlighted Document View -->
+    <section class="panel editor-panel" id="dropZone">
+      <div class="panel-header">
+        <div class="editor-toolbar">
+          <div class="segmented" role="tablist" aria-label="Mode Tampilan Teks">
+            <button class="seg-btn active" id="btnModeEdit" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Edit Teks
+            </button>
+            <button class="seg-btn" id="btnModeHighlight" type="button" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Highlight Kalimat <span class="seg-count hidden" id="highlightCountBadge">0</span>
+            </button>
+          </div>
+
+          <div class="toolbar-actions">
+            <input type="file" id="fileInput" accept=".txt,.md,.csv,.docx,.pdf" class="hidden" />
+            <button class="btn btn-soft btn-sm" id="btnUpload" type="button" title="Upload file .txt, .docx, atau .pdf">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Upload Dokumen
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btnCopyInput" type="button" title="Salin teks">Salin</button>
+            <button class="btn btn-ghost btn-sm" id="btnClear" type="button" title="Kosongkan editor">Bersihkan</button>
+          </div>
+        </div>
+
+        <div class="sample-bar">
+          <span class="sample-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Coba cepat:
+          </span>
+          <div class="sample-pills" id="samplePills"></div>
+        </div>
+      </div>
+
+      <!-- File banner when uploaded -->
+      <div class="file-banner hidden" id="fileBanner">
+        <div class="file-banner-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6M9 15l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="fileBannerText"></span>
+        </div>
+        <button type="button" class="link-btn" id="fileBannerClose">Tutup</button>
+      </div>
+
+      <!-- Textarea Mode -->
+      <div class="editor-body" id="editView">
+        <textarea
+          id="inputText"
+          placeholder="Tempelkan esai, artikel, skripsi, atau paragraf Bahasa Indonesia / Inggris di sini...&#10;&#10;Atau seret &amp; lepas file dokumen (.pdf, .docx, .txt) langsung ke area putih ini untuk analisis otomatis."
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <!-- Highlighted Sentences Mode -->
+      <div class="highlight-body hidden" id="highlightView">
+        <div class="highlight-legend">
+          <span class="legend-item"><i class="swatch swatch-ai"></i> Bahasa AI (&ge;64%)</span>
+          <span class="legend-item"><i class="swatch swatch-mixed"></i> Campuran (38–63%)</span>
+          <span class="legend-item"><i class="swatch swatch-human"></i> Human (&lt;38%)</span>
+          <span class="legend-item"><i class="swatch swatch-neutral"></i> Judul / Referensi</span>
+          <span class="legend-tip">Klik kalimat untuk detail</span>
+        </div>
+        <div class="sentence-inspector hidden" id="sentenceInspector"></div>
+        <div class="highlight-canvas" id="highlightCanvas"></div>
+      </div>
+
+      <!-- Drag & Drop Overlay -->
+      <div class="drop-overlay hidden" id="dropOverlay">
+        <div class="drop-box">
+          <div class="drop-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="drop-title">Lepaskan Dokumen di Sini</div>
+          <div class="drop-sub">Mendukung .PDF, .DOCX, .TXT, .MD, dan .CSV (maks. 15 MB)</div>
+        </div>
+      </div>
+
+      <!-- Footer Action Bar -->
+      <div class="editor-footer">
+        <div class="word-stats-wrap">
+          <span class="word-stats" id="editorStats">0 kata &bull; 0 karakter</span>
+          <span class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-secondary" id="btnQuickHumanize" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            Generate Bahasa Human
+          </button>
+          <button class="btn btn-primary" id="btnScan" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span id="btnScanLabel">Cek Skor AI &amp; Human</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Results & Offline Humanizer -->
+    <aside class="panel results-panel">
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" id="tabReportBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+          Hasil Deteksi
+        </button>
+        <button class="tab-btn" id="tabHumanizerBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Humanizer
+        </button>
+      </div>
+
+      <!-- Error Alert -->
+      <div class="alert-error hidden" id="errorBox"></div>
+
+      <!-- TAB 1: Detection Report -->
+      <div class="tab-pane" id="paneReport">
+        <!-- Empty state -->
+        <div class="empty-state" id="reportEmptyState">
+          <div class="empty-illustration">
+            <div class="empty-ring-glow"></div>
+            <svg width="118" height="118" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="emptyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2563eb"/>
+                  <stop offset="100%" stop-color="#0d9488"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-3)" stroke-width="9" />
+              <circle cx="60" cy="60" r="50" fill="none" stroke="url(#emptyGrad)" stroke-width="9" stroke-dasharray="105 220" stroke-linecap="round" transform="rotate(-90 60 60)" opacity="0.65"/>
+              <circle cx="60" cy="60" r="35" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
+            </svg>
+            <div class="empty-gauge-center">
+              <span class="empty-gauge-pct">AI / H</span>
+              <span class="empty-gauge-sub">Siap Cek</span>
+            </div>
+          </div>
+          <h3>Siap Menganalisis Teks Anda</h3>
+          <p>
+            Tempelkan teks atau unggah dokumen <strong>.PDF / .DOCX / .TXT</strong> untuk mendapatkan skor persentase AI vs Human beserta highlight kalimat dan indikator linguistik.
+          </p>
+          <div class="capability-grid">
+            <div class="cap-card">
+              <span class="cap-icon cap-blue">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <strong>1,39 Juta Data</strong>
+                <span>Ensemble Parquet</span>
+              </div>
+            </div>
+            <div class="cap-card">
+              <span class="cap-icon cap-teal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <strong>GLTR &amp; Curvature</strong>
+                <span>Fast-DetectGPT</span>
+              </div>
+            </div>
+            <div class="cap-card">
+              <span class="cap-icon cap-amber">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h12M4 18h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              <div>
+                <strong>Per Kalimat</strong>
+                <span>Highlight Interaktif</span>
+              </div>
+            </div>
+            <div class="cap-card">
+              <span class="cap-icon cap-emerald">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M7 11V7a5 5 0 0110 0v4" stroke="currentColor" stroke-width="2"/></svg>
+              </span>
+              <div>
+                <strong>100% Offline</strong>
+                <span>Data Aman Lokal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Populated Report -->
+        <div class="report-content hidden" id="reportContent">
+          <!-- Score Hero Card -->
+          <div class="score-hero-card">
+            <div class="verdict-row">
+              <span class="verdict-badge" id="verdictBadge">Dominan AI</span>
+              <span class="meta-tag" id="langTag">Bahasa Indonesia</span>
+              <span class="meta-tag" id="confTag">Keyakinan: Tinggi</span>
+            </div>
+
+            <div class="gauge-grid">
+              <div class="radial-wrap">
+                <svg class="radial-svg" width="150" height="150" viewBox="0 0 146 146">
+                  <circle class="radial-bg" cx="73" cy="73" r="58" fill="none" stroke-width="12" />
+                  <circle
+                    id="radialAiArc"
+                    class="radial-arc"
+                    cx="73"
+                    cy="73"
+                    r="58"
+                    fill="none"
+                    stroke-width="12"
+                    stroke-dasharray="0 365"
+                    stroke-linecap="round"
+                    transform="rotate(-90 73 73)"
+                  />
+                </svg>
+                <div class="radial-center">
+                  <div class="radial-pct" id="gaugeMainPct">0%</div>
+                  <div class="radial-caption" id="gaugeMainCaption">Indikasi AI</div>
+                </div>
+              </div>
+
+              <div class="dual-pct-cards">
+                <div class="pct-box pct-box-ai">
+                  <div>
+                    <div class="pct-box-label">Indikasi AI</div>
+                    <div class="pct-box-sub">Pola bahasa mesin</div>
+                  </div>
+                  <div class="pct-box-val" id="aiPctVal">0.0%</div>
+                </div>
+                <div class="pct-box pct-box-human">
+                  <div>
+                    <div class="pct-box-label">Tulisan Human</div>
+                    <div class="pct-box-sub">Gaya alami manusia</div>
+                  </div>
+                  <div class="pct-box-val" id="humanPctVal">0.0%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-Way Sentence Distribution Bar -->
+            <div class="breakdown-block">
+              <div class="breakdown-header">
+                <span>Proporsi Kalimat</span>
+                <span id="sentenceCountSummary">0 kalimat</span>
+              </div>
+              <div class="stacked-bar">
+                <div class="bar-seg bar-ai" id="barSegAi" style="width: 0%"></div>
+                <div class="bar-seg bar-mixed" id="barSegMixed" style="width: 0%"></div>
+                <div class="bar-seg bar-human" id="barSegHuman" style="width: 100%"></div>
+              </div>
+              <div class="breakdown-legend">
+                <span><i class="swatch swatch-ai"></i> AI: <strong id="bdAiTxt">0%</strong></span>
+                <span><i class="swatch swatch-mixed"></i> Campuran: <strong id="bdMixedTxt">0%</strong></span>
+                <span><i class="swatch swatch-human"></i> Human: <strong id="bdHumanTxt">0%</strong></span>
+              </div>
+            </div>
+
+            <button class="btn btn-humanize-cta" id="btnCtaHumanize" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              Ubah Teks Ini Jadi Bahasa Human Natural
+              <span class="cta-arrow">&rarr;</span>
+            </button>
+          </div>
+
+          <!-- Perplexity & Burstiness Meters -->
+          <div class="metrics-two-col">
+            <div class="metric-card">
+              <div class="metric-top">
+                <span class="metric-name">
+                  <span class="metric-dot dot-blue"></span>
+                  Perplexity
+                </span>
+                <span class="metric-num" id="pplValue">0.0</span>
+              </div>
+              <div class="mini-meter"><div class="mini-fill" id="pplFill"></div></div>
+              <div class="metric-desc" id="pplStatus">-</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-top">
+                <span class="metric-name">
+                  <span class="metric-dot dot-teal"></span>
+                  Burstiness
+                </span>
+                <span class="metric-num" id="burstValue">0/100</span>
+              </div>
+              <div class="mini-meter"><div class="mini-fill mini-fill-teal" id="burstFill"></div></div>
+              <div class="metric-desc" id="burstStatus">-</div>
+            </div>
+          </div>
+
+          <!-- GLTR & Fast-DetectGPT Card -->
+          <div class="section-card" id="gltrCard">
+            <div class="card-head-row">
+              <span class="section-title">Forensik Peluang Kata (GLTR)</span>
+              <span class="curv-pill" id="curvatureBadge">Curvature: 0.00</span>
+            </div>
+            <div class="stacked-bar stacked-bar-lg">
+              <div class="bar-seg bar-ai" id="gltrTop10Bar" style="width:55%" title="Top-10 Prediksi LLM"></div>
+              <div class="bar-seg bar-mixed" id="gltrTop100Bar" style="width:25%" title="Top 11-100"></div>
+              <div class="bar-seg bar-human" id="gltrRestBar" style="width:20%" title="Rank >100 & Kata Unik Manusia"></div>
+            </div>
+            <div class="breakdown-legend" style="margin-top:0.55rem">
+              <span><i class="swatch swatch-ai"></i> Top-10 LLM: <strong id="gltrTop10Txt">0%</strong></span>
+              <span><i class="swatch swatch-mixed"></i> Top-100: <strong id="gltrTop100Txt">0%</strong></span>
+              <span><i class="swatch swatch-human"></i> Diksi Unik: <strong id="gltrTailTxt">0%</strong></span>
+            </div>
+          </div>
+
+          <!-- Diagnostic Signals -->
+          <div class="section-card">
+            <div class="section-title" style="margin-bottom:0.65rem">Indikator &amp; Analisis Linguistik</div>
+            <div class="signals-list" id="signalsList"></div>
+          </div>
+
+          <!-- Sub-model Ensemble -->
+          <details class="section-card details-card">
+            <summary class="section-title summary-toggle">Detail Skor Sub-Model Ensemble</summary>
+            <div class="submodels-grid" id="submodelsGrid"></div>
+          </details>
+        </div>
+      </div>
+
+      <!-- TAB 2: Offline AI Humanizer -->
+      <div class="tab-pane hidden" id="paneHumanizer">
+        <div class="humanizer-controls-card">
+          <div class="humanizer-intro">
+            <div class="hum-badge-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="hum-intro-title">Tulis Ulang Lebih Natural</div>
+              <div class="hum-intro-sub">Mempertahankan makna asli sambil meragamkan ritme dan kosakata.</div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Gaya Bahasa Human</label>
+            <div class="pill-radio-group" id="styleGroup">
+              <button type="button" class="pill-radio active" data-style="natural">
+                <strong>Natural</strong>
+                <span>Umum &amp; luwes</span>
+              </button>
+              <button type="button" class="pill-radio" data-style="academic">
+                <strong>Akademik</strong>
+                <span>Formal jernih</span>
+              </button>
+              <button type="button" class="pill-radio" data-style="casual">
+                <strong>Santai</strong>
+                <span>Mengalir akrab</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="humanizeModeSelect">Mesin Pemroses (Offline)</label>
+            <select id="humanizeModeSelect" class="select-input">
+              <option value="auto">Otomatis (Lokal Neural + Burstiness Sculptor)</option>
+              <option value="fast">Instan &lt;1 Detik (Rule-Based Linguistic Sculptor)</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="btnRunHumanize" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span id="btnRunHumanizeLabel">Generate Bahasa Human Sekarang</span>
+          </button>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-card hidden" id="humanizeLoading">
+          <div class="spinner"></div>
+          <div>
+            <div class="loading-title">Menulis ulang ke gaya bahasa manusia...</div>
+            <div class="loading-sub" id="humanizeLoadingSub">Memproses 100% lokal di perangkat Anda tanpa internet.</div>
+          </div>
+        </div>
+
+        <!-- Humanizer Result Card -->
+        <div class="humanizer-result hidden" id="humanizeResultCard">
+          <div class="delta-banner">
+            <div class="delta-col">
+              <span class="delta-lbl">Sebelum</span>
+              <span class="delta-val delta-before" id="humBeforeBadge">0% AI</span>
+            </div>
+            <div class="delta-arrow-pill">&rarr;</div>
+            <div class="delta-col delta-col-right">
+              <span class="delta-lbl">Sesudah Humanize</span>
+              <span class="delta-val delta-after" id="humAfterBadge">0% Human</span>
+            </div>
+          </div>
+
+          <div class="engine-caption" id="humEngineCaption"></div>
+
+          <textarea id="humanizedOutput" class="humanized-textarea" readonly></textarea>
+
+          <div class="humanize-actions">
+            <button class="btn btn-ghost btn-sm" id="btnCopyHumanized" type="button">Salin Hasil</button>
+            <button class="btn btn-primary btn-sm" id="btnApplyToEditor" type="button">
+              Gunakan di Editor &amp; Lihat Highlight
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

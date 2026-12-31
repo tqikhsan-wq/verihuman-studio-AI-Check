@@ -1,0 +1,45 @@
+{
+  "dataset_total_rows": 1392522,
+  "train_augmented_rows": 176286,
+  "calibration_rows": 20000,
+  "heldout_test_docs": 24000,
+  "heldout_short_excerpts": 4000,
+  "full_doc_metrics": {
+    "roc_auc": 0.98857,
+    "accuracy": 0.94667,
+    "precision": 0.93706,
+    "recall": 0.95687,
+    "f1": 0.94686,
+    "brier_score": 0.03945,
+    "word_model_auc": 0.98294,
+    "char_model_auc": 0.98012,
+    "stylo_full_auc": 0.95635,
+    "stylo_universal_auc": 0.95465
+  },
+  "short_excerpt_metrics": {
+    "roc_auc": 0.90226,
+    "accuracy": 0.82125,
+    "f1": 0.83109
+  },
+  "meta_weights": [
+    0.7326,
+    0.4518,
+    0.5919,
+    -0.0999
+  ],
+  "top_stylometric_features": {
+    "log_word_count": 1619,
+    "hapax_ratio": 669,
+    "word_len_mean": 628,
+    "digit_per_100w": 612,
+    "period_per_100w": 521,
+    "mattr_50": 520,
+    "para_len_cv": 511,
+    "comma_per_100w": 497,
+    "sent_starter_diversity": 463,
+    "sent_count_norm": 455,
+    "top_word_concentration": 410,
+    "dash_paren_per_100w": 383
+  },
+  "training_seconds": 1191.4
+}
